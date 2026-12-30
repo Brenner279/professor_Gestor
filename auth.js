@@ -88,7 +88,7 @@
         document.querySelector('.sidebar-bottom')?.appendChild(logout);
       }
       // Garante a criação do registro remoto inicial e sincroniza dados migrados.
-      window.__PG_SYNC_STATE?.(window.__PG_EXPORT_STATE?.());
+      if (window.__PG_EXPORT_STATE) window.__PG_SYNC_STATE?.(window.__PG_EXPORT_STATE());
       if (remote) {
         const name = user.user_metadata?.full_name;
         if (name && (!document.getElementById('teacherLabel')?.textContent || document.getElementById('teacherLabel')?.textContent === 'Professor(a)')) {
