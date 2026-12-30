@@ -27,15 +27,17 @@
   function setMode(next) {
     mode = next;
     const register = mode === 'register';
-    title.textContent = register ? 'Crie sua conta' : 'Acesse sua conta';
-    subtitle.textContent = register ? 'Cadastre-se para ter seu espaço privado de gestão docente.' : 'Entre para organizar suas turmas, aulas e avaliações.';
+    const reset = mode === 'reset';
+    title.textContent = register ? 'Crie sua conta' : reset ? 'Nova senha' : 'Acesse sua conta';
+    subtitle.textContent = register ? 'Cadastre-se para ter seu espaço privado de gestão docente.' : reset ? 'Defina uma nova senha para sua conta.' : 'Entre para organizar suas turmas, aulas e avaliações.';
     nameWrap.classList.toggle('auth-hidden', !register);
     document.getElementById('authName').required = register;
     passwordWrap.classList.remove('auth-hidden');
     document.getElementById('authPassword').required = true;
-    submit.textContent = register ? 'Criar conta' : 'Entrar';
+    submit.textContent = register ? 'Criar conta' : reset ? 'Salvar nova senha' : 'Entrar';
     toggle.textContent = register ? 'Já tenho uma conta — entrar' : 'Criar uma conta de professor';
-    forgot.classList.toggle('auth-hidden', register);
+    toggle.classList.toggle('auth-hidden', reset);
+    forgot.classList.toggle('auth-hidden', register || reset);
     say('');
   }
   function showError(error) {
@@ -121,6 +123,7 @@
     else screen.classList.remove('auth-hidden');
     client.auth.onAuthStateChange((event, sessionNow) => {
       if (event === 'SIGNED_OUT') location.reload();
+      if (event === 'PASSWORD_RECOVERY') { activeUser = null; screen.classList.remove('auth-hidden'); setMode('reset'); say('Informe sua nova senha.', true); }
       if (event === 'SIGNED_IN' && sessionNow?.user && !activeUser) enter(sessionNow.user);
     });
   }
@@ -132,7 +135,13 @@
     submit.disabled = true;
     say(mode === 'register' ? 'Criando sua conta…' : 'Validando acesso…', true);
     try {
-      if (mode === 'register') {
+      if (mode === 'reset') {
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        say('Senha atualizada. Entre novamente com a nova senha.', true);
+        await client.auth.signOut();
+        setMode('login');
+      } else if (mode === 'register') {
         const fullName = document.getElementById('authName').value.trim();
         const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
         if (error) throw error;
