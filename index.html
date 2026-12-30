@@ -10,7 +10,26 @@
   <title>Professor — Gestão Docente</title>
 </head>
 <body>
-  <div class="app-shell">
+  <main id="authScreen" class="auth-screen" aria-live="polite">
+    <section class="auth-card">
+      <div class="auth-brand"><div class="auth-mark">P</div><div><strong>Professor</strong><small>Gestão docente</small></div></div>
+      <p class="auth-kicker">ESPAÇO DE TRABALHO</p>
+      <h1 id="authTitle">Acesse sua conta</h1>
+      <p class="auth-subtitle" id="authSubtitle">Entre para organizar suas turmas, aulas e avaliações.</p>
+      <form id="authForm" class="auth-form">
+        <label id="authNameWrap" class="auth-field auth-hidden">Nome completo<input id="authName" type="text" autocomplete="name" placeholder="Seu nome"></label>
+        <label class="auth-field">E-mail<input id="authEmail" type="email" autocomplete="email" required placeholder="professor@escola.com"></label>
+        <label class="auth-field" id="authPasswordWrap">Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+        <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
+      </form>
+      <button type="button" class="auth-link" id="authForgot">Esqueci minha senha</button>
+      <div class="auth-divider"><span>ou</span></div>
+      <button type="button" class="auth-secondary" id="authToggle">Criar uma conta de professor</button>
+      <p class="auth-message" id="authMessage" role="status"></p>
+      <small class="auth-privacy">Sua conta e seus registros são privados. Cada professor acessa somente os próprios dados.</small>
+    </section>
+  </main>
+  <div class="app-shell pg-auth-hidden">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark">P</div>
@@ -59,7 +78,10 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
+  <script src="auth.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
