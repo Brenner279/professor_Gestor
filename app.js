@@ -646,6 +646,7 @@ function saveSettings() {
   persist(); render(); showToast('Configurações salvas neste navegador.');
 }
 
+window.__PG_EXPORT_STATE = () => state;
 window.__PG_BOOT = function(userId, remoteState) {
   window.__PG_USER_ID = userId;
   if (remoteState && typeof remoteState === 'object') {
