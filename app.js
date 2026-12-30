@@ -1,6 +1,6 @@
 'use strict';
 
-const STORAGE_KEY = 'professorGestor.v1';
+const storageKey = () => `professorGestor.v1:${window.__PG_USER_ID || 'legacy'}`;
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -15,7 +15,7 @@ function defaultState() {
 }
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(localStorage.getItem(storageKey()));
     if (!saved || typeof saved !== 'object') return defaultState();
     const base = defaultState();
     return { ...base, ...saved, settings: { ...base.settings, ...(saved.settings || {}) } };
@@ -34,7 +34,8 @@ let lastAIResult = '';
 let toastTimer;
 
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  try { localStorage.setItem(storageKey(), JSON.stringify(state));
+    window.__PG_SYNC_STATE?.(state); }
   catch { showToast('Armazenamento cheio. Exporte um backup e remova arquivos antigos.'); }
   updateIdentity();
 }
@@ -645,5 +646,14 @@ function saveSettings() {
   persist(); render(); showToast('Configurações salvas neste navegador.');
 }
 
-updateIdentity();
-render();
+window.__PG_BOOT = function(userId, remoteState) {
+  window.__PG_USER_ID = userId;
+  if (remoteState && typeof remoteState === 'object') {
+    try { localStorage.setItem(storageKey(), JSON.stringify(remoteState)); } catch {}
+  }
+  state = loadState();
+  updateIdentity();
+  render();
+  document.querySelector('.app-shell')?.classList.remove('pg-auth-hidden');
+};
+document.querySelector('.app-shell')?.classList.add('pg-auth-hidden');
