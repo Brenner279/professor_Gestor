@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173d2d">
-  <meta name="description" content="Plataforma local de organização docente: turmas, chamadas, notas, aulas, avaliações e pareceres com IA.">
+  <meta name="description" content="Plataforma de gestão docente com acesso por conta autorizada.">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
   <title>Professor — Gestão Docente</title>
@@ -13,20 +13,17 @@
   <main id="authScreen" class="auth-screen" aria-live="polite">
     <section class="auth-card">
       <div class="auth-brand"><div class="auth-mark">P</div><div><strong>Professor</strong><small>Gestão docente</small></div></div>
-      <p class="auth-kicker">ESPAÇO DE TRABALHO</p>
+      <p class="auth-kicker">ACESSO RESTRITO</p>
       <h1 id="authTitle">Acesse sua conta</h1>
-      <p class="auth-subtitle" id="authSubtitle">Entre para organizar suas turmas, aulas e avaliações.</p>
+      <p class="auth-subtitle" id="authSubtitle">Entre com o e-mail e a senha fornecidos pelo administrador.</p>
       <form id="authForm" class="auth-form">
-        <label id="authNameWrap" class="auth-field auth-hidden">Nome completo<input id="authName" type="text" autocomplete="name" placeholder="Seu nome"></label>
-        <label class="auth-field">E-mail<input id="authEmail" type="email" autocomplete="email" required placeholder="professor@escola.com"></label>
-        <label class="auth-field" id="authPasswordWrap">Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+        <label class="auth-field">E-mail<input id="authEmail" type="email" autocomplete="username" required placeholder="seu e-mail"></label>
+        <label class="auth-field" id="authPasswordWrap">Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Sua senha"></label>
         <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
       </form>
       <button type="button" class="auth-link" id="authForgot">Esqueci minha senha</button>
-      <div class="auth-divider"><span>ou</span></div>
-      <button type="button" class="auth-secondary" id="authToggle">Criar uma conta de professor</button>
       <p class="auth-message" id="authMessage" role="status"></p>
-      <small class="auth-privacy">Sua conta e seus registros são privados. Cada professor acessa somente os próprios dados.</small>
+      <small class="auth-privacy">O acesso é liberado pelo administrador. Cada professor visualiza somente os próprios registros.</small>
     </section>
   </main>
   <div class="app-shell pg-auth-hidden">
