@@ -1,45 +1,30 @@
 # Configuração do login — Professor Gestão Docente
 
-## 1. Conectar o projeto Supabase
-O arquivo `supabase-config.js` já contém a URL do projeto e a chave publicável.
-Nunca coloque uma chave `sb_secret_` ou a antiga `service_role` no frontend.
+## 1. Tabela privada
+No Supabase, execute o arquivo `supabase-setup.sql` no SQL Editor. As políticas RLS isolam os dados de cada professor.
 
-## 2. Criar a tabela privada
-No painel Supabase, abra SQL Editor, cole o conteúdo de `supabase-setup.sql` e execute.
-A tabela guarda o estado do aplicativo em JSONB. As políticas RLS garantem que cada conta só leia e altere a própria linha.
+## 2. Cadastro público
+Em Authentication → Sign In / Providers, mantenha **Allow new users to sign up** desativado.
 
-## 3. Bloquear cadastros públicos
-No painel do Supabase:
-1. Acesse Authentication → General Configuration (Configurações gerais).
-2. Na seção de cadastro de usuários, desative **Allow new users to sign up**.
-3. Salve a configuração.
+## 3. Administração de contas
+A conta administradora autorizada é identificada pelo UID:
+`544e5c9a-84e8-4931-9577-0c2833f3fe34`
 
-Com essa opção desligada, usuários novos não conseguem se cadastrar pela tela do aplicativo. Contas já existentes continuam podendo entrar. O aplicativo também não apresenta botão ou formulário de cadastro.
+O aplicativo apresenta o menu **Gerenciar acessos** somente para essa conta. A autorização é revalidada pela Edge Function no servidor.
 
-## 4. Criar contas para os professores
-Somente o administrador do projeto deve criar contas:
-1. Acesse Authentication → Users.
-2. Clique em **Add user**.
-3. Use a opção de criar usuário, quando disponível, para informar o e-mail e definir a senha inicial. Se o painel oferecer apenas convite, envie o convite para o e-mail do professor; ele concluirá a definição da senha pelo link recebido.
-4. Compartilhe as credenciais iniciais com o professor por um canal privado.
+## 4. Publicar a Edge Function
+A implementação está em `supabase/functions/admin-create-user/index.ts`. Consulte o guia de implantação da função no painel/documentação do Supabase. Configure no ambiente da função o UID autorizado e a origem `https://brenner279.github.io`, depois publique a função `admin-create-user`.
 
-Não compartilhe a senha do projeto Supabase nem qualquer chave administrativa. A chave publicável que está no aplicativo não concede permissão para criar usuários administrativamente.
+A função utiliza as variáveis de ambiente padrão do projeto e mantém a credencial administrativa apenas no ambiente do servidor. Nunca copie credenciais administrativas para arquivos do site, para o GitHub ou para o navegador.
 
-## 5. Configurar o endereço do aplicativo
+## 5. Criar contas
+Entre no aplicativo com a conta administradora e abra **Gerenciar acessos**. Informe nome (opcional), e-mail, senha inicial e confirmação. A conta é criada e confirmada pelo servidor. Entregue a senha inicial ao professor por um canal privado.
+
+## 6. Testar
+Crie uma conta de teste, saia do administrador e entre com a conta recém-criada. Verifique que o professor não vê o menu **Gerenciar acessos** e que os dados continuam isolados pela política RLS.
+
+## 7. Endereço do aplicativo
+Configure Site URL e Redirect URLs para:
+`https://brenner279.github.io/professor_Gestor/`
+
 Mantenha Email habilitado em Authentication → Sign In / Providers.
-Configure Site URL para:
-`https://brenner279.github.io/professor_Gestor/`
-Adicione a mesma URL em Redirect URLs. Como a interface não oferece redefinição de senha, o administrador deve gerenciar as credenciais pelo painel do Supabase.
-
-## 6. Publicar e testar
-Após executar o SQL e salvar as configurações de autenticação, abra:
-`https://brenner279.github.io/professor_Gestor/`
-Teste o login com uma conta criada pelo administrador. Confirme também que a tela não oferece cadastro público.
-
-## Observações
-- Cada professor possui autenticação própria e dados separados na nuvem.
-- Cada professor só pode consultar e alterar a própria linha em `teacher_data`, conforme as políticas RLS.
-- Os dados antigos do navegador são importados para a primeira conta que entrar naquele navegador, caso ainda não exista registro remoto para ela.
-- O app mantém uma cópia local por usuário e sincroniza alterações com o Supabase.
-- O PWA pode abrir offline depois de carregado, mas login novo, recuperação de senha e sincronização exigem internet.
-- Faça um backup antes de ativar o sistema em produção.
