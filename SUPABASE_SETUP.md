@@ -17,6 +17,19 @@ A implementação está em `supabase/functions/admin-create-user/index.ts`. Cons
 
 A função utiliza as variáveis de ambiente padrão do projeto e mantém a credencial administrativa apenas no ambiente do servidor. Nunca copie credenciais administrativas para arquivos do site, para o GitHub ou para o navegador.
 
+
+### Comandos de implantação
+
+Na pasta raiz do projeto, com a CLI instalada, execute:
+
+```bash
+supabase login
+supabase secrets set ADMIN_USER_ID=544e5c9a-84e8-4931-9577-0c2833f3fe34 ALLOWED_ORIGIN=https://brenner279.github.io --project-ref dctrtcqrbjlserdkoqnu
+supabase functions deploy admin-create-user --project-ref dctrtcqrbjlserdkoqnu
+```
+
+A função lê as chaves de API padrão disponibilizadas pelo Supabase no ambiente de Edge Functions. Não é necessário copiar uma chave administrativa para o navegador ou para o repositório.
+
 ## 5. Criar contas
 Entre no aplicativo com a conta administradora e abra **Gerenciar acessos**. Informe nome (opcional), e-mail, senha inicial e confirmação. A conta é criada e confirmada pelo servidor. Entregue a senha inicial ao professor por um canal privado.
 
