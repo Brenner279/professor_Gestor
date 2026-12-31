@@ -1,4 +1,5 @@
 /* Supabase Auth + sincronização por usuário.
+ * Contas são criadas exclusivamente pelo administrador no painel Supabase.
  * Configure URL e chave pública (anon/publishable) em supabase-config.js.
  * Nunca coloque service_role ou segredo privado no navegador.
  */
@@ -10,9 +11,7 @@
   const title = document.getElementById('authTitle');
   const subtitle = document.getElementById('authSubtitle');
   const submit = document.getElementById('authSubmit');
-  const nameWrap = document.getElementById('authNameWrap');
   const passwordWrap = document.getElementById('authPasswordWrap');
-  const toggle = document.getElementById('authToggle');
   const forgot = document.getElementById('authForgot');
   let mode = 'login';
   let client = null;
@@ -26,18 +25,16 @@
   }
   function setMode(next) {
     mode = next;
-    const register = mode === 'register';
     const reset = mode === 'reset';
-    title.textContent = register ? 'Crie sua conta' : reset ? 'Nova senha' : 'Acesse sua conta';
-    subtitle.textContent = register ? 'Cadastre-se para ter seu espaço privado de gestão docente.' : reset ? 'Defina uma nova senha para sua conta.' : 'Entre para organizar suas turmas, aulas e avaliações.';
-    nameWrap.classList.toggle('auth-hidden', !register);
-    document.getElementById('authName').required = register;
+    title.textContent = reset ? 'Nova senha' : 'Acesse sua conta';
+    subtitle.textContent = reset
+      ? 'Defina uma nova senha para sua conta.'
+      : 'Entre com o e-mail e a senha fornecidos pelo administrador.';
     passwordWrap.classList.remove('auth-hidden');
     document.getElementById('authPassword').required = true;
-    submit.textContent = register ? 'Criar conta' : reset ? 'Salvar nova senha' : 'Entrar';
-    toggle.textContent = register ? 'Já tenho uma conta — entrar' : 'Criar uma conta de professor';
-    toggle.classList.toggle('auth-hidden', reset);
-    forgot.classList.toggle('auth-hidden', register || reset);
+    document.getElementById('authPassword').autocomplete = reset ? 'new-password' : 'current-password';
+    submit.textContent = reset ? 'Salvar nova senha' : 'Entrar';
+    forgot.classList.toggle('auth-hidden', reset);
     say('');
   }
   function showError(error) {
@@ -48,7 +45,7 @@
     const { data, error } = await client.from('teacher_data').select('data').eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     if (data?.data) return data.data;
-    // Migração assistida: preserva dados antigos deste navegador no primeiro acesso.
+    // Migração assistida dos dados antigos deste navegador.
     try {
       const legacy = localStorage.getItem('professorGestor.v1');
       if (legacy) return JSON.parse(legacy);
@@ -109,7 +106,6 @@
       title.textContent = 'Configure o Supabase';
       subtitle.textContent = 'A tela de acesso está pronta. Falta inserir a URL do projeto e a chave pública no arquivo supabase-config.js.';
       form.classList.add('auth-hidden');
-      toggle.classList.add('auth-hidden');
       forgot.classList.add('auth-hidden');
       say('A configuração do Supabase ainda não foi preenchida.');
       return;
@@ -123,7 +119,12 @@
     else screen.classList.remove('auth-hidden');
     client.auth.onAuthStateChange((event, sessionNow) => {
       if (event === 'SIGNED_OUT') location.reload();
-      if (event === 'PASSWORD_RECOVERY') { activeUser = null; screen.classList.remove('auth-hidden'); setMode('reset'); say('Informe sua nova senha.', true); }
+      if (event === 'PASSWORD_RECOVERY') {
+        activeUser = null;
+        screen.classList.remove('auth-hidden');
+        setMode('reset');
+        say('Informe sua nova senha.', true);
+      }
       if (event === 'SIGNED_IN' && sessionNow?.user && !activeUser) enter(sessionNow.user);
     });
   }
@@ -133,20 +134,14 @@
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     submit.disabled = true;
-    say(mode === 'register' ? 'Criando sua conta…' : 'Validando acesso…', true);
+    say(mode === 'reset' ? 'Atualizando senha…' : 'Validando acesso…', true);
     try {
       if (mode === 'reset') {
         const { error } = await client.auth.updateUser({ password });
         if (error) throw error;
-        say('Senha atualizada. Entre novamente com a nova senha.', true);
+        say('Senha atualizada com sucesso. Entre novamente.', true);
         await client.auth.signOut();
         setMode('login');
-      } else if (mode === 'register') {
-        const fullName = document.getElementById('authName').value.trim();
-        const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
-        if (error) throw error;
-        if (data.session) await enter(data.user);
-        else say('Cadastro iniciado. Verifique seu e-mail para confirmar a conta e depois entre.', true);
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -155,7 +150,6 @@
     } catch (error) { showError(error); }
     finally { submit.disabled = false; }
   });
-  toggle.addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
   forgot.addEventListener('click', async () => {
     if (!client) return;
     const email = document.getElementById('authEmail').value.trim();
