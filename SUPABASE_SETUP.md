@@ -29,7 +29,7 @@ Não compartilhe a senha do projeto Supabase nem qualquer chave administrativa. 
 Mantenha Email habilitado em Authentication → Sign In / Providers.
 Configure Site URL para:
 `https://brenner279.github.io/professor_Gestor/`
-Adicione a mesma URL em Redirect URLs. A recuperação de senha depende de um link enviado por e-mail; configure o envio de e-mails do Supabase para uso real.
+Adicione a mesma URL em Redirect URLs. Como a interface não oferece redefinição de senha, o administrador deve gerenciar as credenciais pelo painel do Supabase.
 
 ## 6. Publicar e testar
 Após executar o SQL e salvar as configurações de autenticação, abra:
