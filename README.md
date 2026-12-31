@@ -24,7 +24,7 @@ Aplicação web responsiva, instalável como PWA e com armazenamento local. A in
 4. Cadastre uma turma e estudantes em **Turmas**.
 5. Configure a IA em **Ajustes**.
 
-> A versão inicial não tem contas, sincronização entre dispositivos nem banco de dados remoto. Os dados ficam no armazenamento local do navegador. Exporte um backup JSON antes de limpar dados ou trocar de dispositivo.
+> O aplicativo agora utiliza login individual via Supabase Auth e sincroniza os dados de cada conta com a tabela privada `teacher_data`, mantendo também uma cópia local no navegador. Exporte um backup JSON antes de limpar os dados do navegador ou trocar de dispositivo.
 
 ## Integração de IA — Gemini
 
@@ -52,7 +52,7 @@ Para uso público real, implemente também autenticação, limites por usuário,
 
 ## Privacidade e LGPD
 
-- Turmas, nomes, notas, chamadas e documentos permanecem no navegador até que o usuário exporte ou envie algo.
+- Os dados de turmas, estudantes, notas, chamadas e documentos são mantidos no navegador e sincronizados com a conta autenticada no Supabase. As políticas RLS restringem a leitura e a alteração aos registros do próprio usuário.
 - Ao gerar pareceres, a IA recebe apenas quatro textos-modelo genéricos; a aplicação associa cada modelo aos estudantes localmente, usando as médias já registradas. Nenhum nome, nota ou frequência é enviado no pedido de IA.
 - A faixa gratuita do Gemini pode usar prompts e respostas para aprimorar produtos; revisores humanos podem processá-los. Os termos dizem para não enviar informações pessoais, confidenciais ou sensíveis aos serviços gratuitos. O aplicativo pede uma confirmação antes de cada chamada e mantém os dados dos estudantes fora dos prompts.
 - Revise todo material gerado pela IA. Não use pareceres automáticos como decisão final sobre estudantes.
@@ -60,7 +60,7 @@ Para uso público real, implemente também autenticação, limites por usuário,
 ## Limitações desta versão
 
 - Os documentos são exportados em `.doc` compatível (HTML), não em `.docx` nativo.
-- A sincronização em nuvem, autenticação, permissões por professor, integração com diário oficial e importação automática de planilhas ainda não estão implementadas.
+- A sincronização e o login via Supabase estão implementados. A criação administrativa de usuários depende da publicação e configuração da Edge Function descrita em `SUPABASE_SETUP.md`; integração com diário oficial e importação automática de planilhas ainda não estão implementadas.
 - O cálculo de “precisa nas próximas” é uma média simples das avaliações planejadas; adapte o critério se sua escola utilizar pesos ou regras específicas.
 
 ### Restrição de uso por idade
