@@ -66,3 +66,10 @@ Para uso público real, implemente também autenticação, limites por usuário,
 ### Restrição de uso por idade
 
 Os termos adicionais atuais da API Gemini dizem que o serviço não deve ser usado como parte de aplicações direcionadas a menores de 18 anos ou provavelmente acessadas por esse público. Esta versão deve permanecer como ferramenta de uso exclusivo do professor adulto; não a disponibilize para estudantes. Consulte os termos oficiais antes de qualquer publicação ou ampliação do público: <https://ai.google.dev/gemini-api/terms>.
+
+
+## Login e administração de contas
+
+O acesso dos professores utiliza Supabase Auth. O cadastro público deve permanecer desativado. A conta administradora autorizada pode criar contas no menu **Gerenciar acessos**, definindo a senha inicial. A criação ocorre por uma Supabase Edge Function, que revalida a identidade do administrador no servidor.
+
+Consulte [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) para configurar e publicar a função administrativa.
