@@ -13,14 +13,25 @@ A conta administradora autorizada é identificada pelo UID:
 O aplicativo apresenta o menu **Gerenciar acessos** somente para essa conta. A autorização é revalidada pela Edge Function no servidor.
 
 ## 4. Publicar a Edge Function
-A implementação está em `supabase/functions/admin-create-user/index.ts`. Consulte o guia de implantação da função no painel/documentação do Supabase. Configure no ambiente da função o UID autorizado e a origem `https://brenner279.github.io`, depois publique a função `admin-create-user`.
 
-A função utiliza as variáveis de ambiente padrão do projeto e mantém a credencial administrativa apenas no ambiente do servidor. Nunca copie credenciais administrativas para arquivos do site, para o GitHub ou para o navegador.
+A implementação está em [admin-create-user/index.ts](https://github.com/Brenner279/professor_Gestor/blob/main/supabase/functions/admin-create-user/index.ts). Ela valida o token de login e compara o UID do usuário com o UID administrativo antes de criar qualquer conta.
 
+### Pelo painel Supabase (sem instalar programas)
 
-### Comandos de implantação
+1. Abra **Edge Functions** no menu lateral do projeto.
+2. Clique em **Deploy a new function** e escolha **Via Editor**.
+3. Nomeie a função como `admin-create-user`.
+4. Abra o arquivo `supabase/functions/admin-create-user/index.ts` no GitHub, copie todo o conteúdo e substitua o código inicial do editor.
+5. Mantenha a verificação JWT ativada. Clique em **Deploy function**.
+6. Em **Edge Functions → Secrets**, adicione:
+   - `ADMIN_USER_ID` = `544e5c9a-84e8-4931-9577-0c2833f3fe34`
+   - `ALLOWED_ORIGIN` = `https://brenner279.github.io`
 
-Na pasta raiz do projeto, com a CLI instalada, execute:
+As variáveis de chaves de API são fornecidas pelo próprio Supabase no ambiente da função. Não cadastre uma chave secreta no código, no GitHub ou no navegador.
+
+### Pelo terminal (alternativa)
+
+Na pasta raiz do repositório, com a CLI instalada, execute:
 
 ```bash
 supabase login
@@ -28,7 +39,7 @@ supabase secrets set ADMIN_USER_ID=544e5c9a-84e8-4931-9577-0c2833f3fe34 ALLOWED_
 supabase functions deploy admin-create-user --project-ref dctrtcqrbjlserdkoqnu
 ```
 
-A função lê as chaves de API padrão disponibilizadas pelo Supabase no ambiente de Edge Functions. Não é necessário copiar uma chave administrativa para o navegador ou para o repositório.
+O arquivo `supabase/config.toml` já define o projeto e mantém a verificação JWT ativada. A função usa as chaves padrão de ambiente do Supabase, incluindo o conjunto novo de publishable/secret keys e, como alternativa, as variáveis legadas.
 
 ## 5. Criar contas
 Entre no aplicativo com a conta administradora e abra **Gerenciar acessos**. Informe nome (opcional), e-mail, senha inicial e confirmação. A conta é criada e confirmada pelo servidor. Entregue a senha inicial ao professor por um canal privado.
