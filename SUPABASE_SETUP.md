@@ -52,3 +52,16 @@ Configure Site URL e Redirect URLs para:
 `https://brenner279.github.io/professor_Gestor/`
 
 Mantenha Email habilitado em Authentication → Sign In / Providers.
+
+## 8. Painel administrativo de acessos
+
+O painel permite listar usuários, editar nome/e-mail, redefinir senha e excluir contas. A função administrativa adicional está em [admin-manage-users/index.ts](https://github.com/Brenner279/professor_Gestor/blob/main/supabase/functions/admin-manage-users/index.ts).
+
+Publique-a pelo Supabase:
+1. Abra Edge Functions → Deploy a new function → Via Editor.
+2. Nome: `admin-manage-users`.
+3. Copie todo o conteúdo do arquivo acima para o editor.
+4. Mantenha a verificação JWT ativada e publique.
+5. Não crie uma nova chave secreta. A função utiliza as variáveis de ambiente fornecidas pelo Supabase e os secrets `ADMIN_USER_ID` e `ALLOWED_ORIGIN`, já configurados para `admin-create-user`.
+
+No aplicativo, entre com a conta administradora e abra **Gerenciar acessos**. A lista mostra e-mail, situação e último acesso. **Editar / recuperar** permite corrigir nome/e-mail e definir uma nova senha. **Excluir** remove a conta do Auth; a exclusão não pode ser desfeita. A conta administradora é protegida contra alterações e exclusão por esse painel.
