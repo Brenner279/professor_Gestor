@@ -220,13 +220,24 @@
       if (!logout) {
         logout = document.createElement('button');
         logout.id = 'pgLogout';
-        logout.className = 'nav-link';
+        logout.className = 'nav-link pg-logout-link';
         logout.type = 'button';
         logout.innerHTML = '<span>⇥</span> Sair da conta';
         logout.addEventListener('click', async () => {
-          if (!confirm('Deseja sair da sua conta?')) return;
-          await client.auth.signOut();
-          location.reload();
+          if (!confirm('Deseja encerrar sua sessão e voltar para a tela de login?')) return;
+          logout.disabled = true;
+          logout.innerHTML = '<span>…</span> Saindo…';
+          try {
+            const { error } = await client.auth.signOut();
+            if (error) throw error;
+            activeUser = null;
+            clearTimeout(syncTimer);
+            location.reload();
+          } catch (error) {
+            logout.disabled = false;
+            logout.innerHTML = '<span>⇥</span> Sair da conta';
+            alert('Não foi possível encerrar a sessão: ' + (error?.message || 'Tente novamente.'));
+          }
         });
         document.querySelector('.sidebar-bottom')?.appendChild(logout);
       }
