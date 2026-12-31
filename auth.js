@@ -190,7 +190,9 @@
       }
     } catch (error) {
       console.error(error);
-      say('Não foi possível carregar seus dados. Verifique a configuração e as políticas do Supabase.');
+      const detail = error?.message || 'Erro sem mensagem.';
+      const code = error?.code ? ` (código: ${error.code})` : '';
+      say(`Falha ao carregar os dados: ${detail}${code}`);
       screen.classList.remove('auth-hidden');
     }
   }
