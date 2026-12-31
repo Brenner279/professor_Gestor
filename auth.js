@@ -83,7 +83,7 @@
     async function adminManage(action, values = {}) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError || !sessionData.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente.");
-      const result = await fetch(cfg.url.replace(/\\/$/, "") + "/functions/v1/admin-manage-users", {
+      const result = await fetch(cfg.url.replace(/\/$/, "") + "/functions/v1/admin-manage-users", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessionData.session.access_token, "apikey": cfg.anonKey },
         body: JSON.stringify({ action, ...values })
