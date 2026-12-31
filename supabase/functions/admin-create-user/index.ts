@@ -27,8 +27,20 @@ Deno.serve(async (request: Request) => {
 
   const adminUserId = Deno.env.get("ADMIN_USER_ID") ?? "";
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
-  const adminKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  function defaultKey(primaryName: string, legacyName: string): string {
+    const raw = Deno.env.get(primaryName);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.default === "string") return parsed.default;
+      } catch {
+        return raw;
+      }
+    }
+    return Deno.env.get(legacyName) ?? "";
+  }
+  const anonKey = defaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
+  const adminKey = defaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   if (!adminUserId || !supabaseUrl || !anonKey || !adminKey) {
     console.error("Configuração incompleta da função administrativa.");
     return jsonResponse(500, { error: "A função administrativa ainda não foi configurada no servidor." }, origin);
