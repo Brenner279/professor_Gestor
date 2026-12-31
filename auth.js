@@ -12,8 +12,6 @@
   const subtitle = document.getElementById('authSubtitle');
   const submit = document.getElementById('authSubmit');
   const passwordWrap = document.getElementById('authPasswordWrap');
-  const forgot = document.getElementById('authForgot');
-  let mode = 'login';
   let client = null;
   let syncTimer = null;
   let activeUser = null;
@@ -23,18 +21,12 @@
     message.textContent = text;
     message.classList.toggle('success', success);
   }
-  function setMode(next) {
-    mode = next;
-    const reset = mode === 'reset';
-    title.textContent = reset ? 'Nova senha' : 'Acesse sua conta';
-    subtitle.textContent = reset
-      ? 'Defina uma nova senha para sua conta.'
-      : 'Entre com o e-mail e a senha fornecidos pelo administrador.';
+  function setLoginScreen() {
+    title.textContent = 'Acesse sua conta';
+    subtitle.textContent = 'Entre com o e-mail e a senha fornecidos pelo administrador.';
     passwordWrap.classList.remove('auth-hidden');
     document.getElementById('authPassword').required = true;
-    document.getElementById('authPassword').autocomplete = reset ? 'new-password' : 'current-password';
-    submit.textContent = reset ? 'Salvar nova senha' : 'Entrar';
-    forgot.classList.toggle('auth-hidden', reset);
+    submit.textContent = 'Entrar';
     say('');
   }
   function showError(error) {
@@ -106,7 +98,6 @@
       title.textContent = 'Configure o Supabase';
       subtitle.textContent = 'A tela de acesso está pronta. Falta inserir a URL do projeto e a chave pública no arquivo supabase-config.js.';
       form.classList.add('auth-hidden');
-      forgot.classList.add('auth-hidden');
       say('A configuração do Supabase ainda não foi preenchida.');
       return;
     }
@@ -119,12 +110,6 @@
     else screen.classList.remove('auth-hidden');
     client.auth.onAuthStateChange((event, sessionNow) => {
       if (event === 'SIGNED_OUT') location.reload();
-      if (event === 'PASSWORD_RECOVERY') {
-        activeUser = null;
-        screen.classList.remove('auth-hidden');
-        setMode('reset');
-        say('Informe sua nova senha.', true);
-      }
       if (event === 'SIGNED_IN' && sessionNow?.user && !activeUser) enter(sessionNow.user);
     });
   }
@@ -134,30 +119,14 @@
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     submit.disabled = true;
-    say(mode === 'reset' ? 'Atualizando senha…' : 'Validando acesso…', true);
+    say('Validando acesso…', true);
     try {
-      if (mode === 'reset') {
-        const { error } = await client.auth.updateUser({ password });
-        if (error) throw error;
-        say('Senha atualizada com sucesso. Entre novamente.', true);
-        await client.auth.signOut();
-        setMode('login');
-      } else {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        await enter(data.user);
-      }
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await enter(data.user);
     } catch (error) { showError(error); }
     finally { submit.disabled = false; }
   });
-  forgot.addEventListener('click', async () => {
-    if (!client) return;
-    const email = document.getElementById('authEmail').value.trim();
-    if (!email) { say('Informe seu e-mail para receber o link de recuperação.'); return; }
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    if (error) showError(error);
-    else say('Se o endereço estiver cadastrado, você receberá um link de recuperação.', true);
-  });
-  setMode('login');
+  setLoginScreen();
   init();
 })();
