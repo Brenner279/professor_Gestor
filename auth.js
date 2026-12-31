@@ -216,13 +216,9 @@
       };
       window.__PG_BOOT(user.id, remote);
       screen.classList.add('auth-hidden');
-      let logout = document.getElementById('pgLogout');
-      if (!logout) {
-        logout = document.createElement('button');
-        logout.id = 'pgLogout';
-        logout.className = 'nav-link pg-logout-link';
-        logout.type = 'button';
-        logout.innerHTML = '<span>⇥</span> Sair da conta';
+      const logout = document.getElementById('pgLogout');
+      if (logout && logout.dataset.bound !== 'true') {
+        logout.dataset.bound = 'true';
         logout.addEventListener('click', async () => {
           if (!confirm('Deseja encerrar sua sessão e voltar para a tela de login?')) return;
           logout.disabled = true;
@@ -239,7 +235,6 @@
             alert('Não foi possível encerrar a sessão: ' + (error?.message || 'Tente novamente.'));
           }
         });
-        document.querySelector('.sidebar-bottom')?.appendChild(logout);
       }
       setupAdminControls(user);
       // Garante a criação do registro remoto inicial e sincroniza dados migrados.
